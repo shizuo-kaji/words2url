@@ -24,6 +24,12 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             </nav>
           </header>
           <main>{children}</main>
+          <footer className="site-footer">
+            <span>© {new Date().getFullYear()} S. Kaji</span>
+            <a href="https://github.com/shizuo-kaji/words2url" target="_blank" rel="noreferrer">
+              GitHub
+            </a>
+          </footer>
         </div>
       </body>
     </html>
