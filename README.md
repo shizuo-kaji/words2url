@@ -1,75 +1,87 @@
 # Wordir
 
-Wordir is a rebuilt version of the original Django prototype for human-readable URL shortcuts.
-Instead of random hashes, each shortcut is defined by three words and published as a path like:
+<img src="public/torus.png" alt="Wordir logo" width="120" align="right" />
+
+Wordir は人間が読みやすい URL ショートカットサービスです。
+ランダムなハッシュではなく、3 つの単語で構成されたパスにリダイレクトします：
 
 `/BlueRiverStone`
 
-The current implementation is a modern Next.js app with an in-app admin UI.
+**デモ: [wordir.vercel.app](https://wordir.vercel.app)**
 
-## Stack
+現在は **Next.js + Vercel** で実装されています。旧 Django 実装は `old/` 以下にレガシーとして保存されています。
 
-- Next.js App Router
-- TypeScript
-- libSQL via `@libsql/client`
-- Local SQLite for development, remote libSQL/Turso for production
+## スタック
 
-## Features
+- **Next.js 16** App Router
+- **TypeScript**
+- **libSQL** (`@libsql/client`) — ローカルは SQLite、本番は Turso
+- **Vercel** — ホスティング
 
-- Public redirect route at `/:triplet`
-- Three-word management UI at `/admin`
-- Password-gated admin login
-- Click counting
-- Optional `valid until` date in `YYYY-MM-DD`
-- Local-first development using `file:wordir.local.db`
+## 機能
 
-## Local development
+| 機能 | パス |
+|---|---|
+| 公開リダイレクト | `/:Word1Word2Word3` |
+| 管理 UI | `/admin` |
+| セルフサービスポータル | `/portal` |
+| ヘルスチェック | `/api/health` |
 
-1. Copy `.env.example` to `.env.local`
-2. Install dependencies:
+- パスワード認証による `/admin` 保護
+- Registration Key による `/portal` セルフサービス（ユーザーが自分で URL を登録・管理）
+- クリック数カウント
+- `valid_from` / `valid_until` による有効期間設定
+- ローカル SQLite でそのまま開発開始可能
+
+## ディレクトリ構成
+
+```
+app/
+  [triplet]/   # 公開リダイレクト
+  admin/       # 管理者 UI（パスワード保護）
+  portal/      # Registration Key ポータル
+  api/health/  # ヘルスチェック
+components/
+lib/
+old/           # 旧 Django 実装（レガシー）
+```
+
+## ローカル開発
+
+1. `.env.example` を `.env.local` にコピーして環境変数を設定
+2. 依存パッケージをインストール：
 
 ```bash
 npm install
 ```
 
-3. Start the dev server:
+3. 開発サーバーを起動：
 
 ```bash
 npm run dev
 ```
 
-4. Open [http://localhost:3000](http://localhost:3000)
+4. [http://localhost:3000](http://localhost:3000) を開く
 
-## Environment variables
+## 環境変数
 
-- `DATABASE_URL`
-  - Local default: `file:wordir.local.db`
-  - Production example: `libsql://your-db.turso.io`
-- `DATABASE_AUTH_TOKEN`
-  - Required for remote libSQL providers such as Turso
-- `NEXT_PUBLIC_APP_URL`
-  - Public base URL used in the admin UI
-- `APP_TIME_ZONE`
-  - Optional timezone for date-based expiration checks
-  - Default: `Asia/Tokyo`
-- `ADMIN_PASSWORD`
-  - Required to protect `/admin` in production
-- `ADMIN_SESSION_SECRET`
-  - Cookie value used after a successful login
+| 変数 | 説明 | デフォルト |
+|---|---|---|
+| `DATABASE_URL` | libSQL 接続先 | `file:wordir.local.db` |
+| `DATABASE_AUTH_TOKEN` | Turso 等のリモート libSQL 用トークン | — |
+| `NEXT_PUBLIC_APP_URL` | 公開ベース URL | — |
+| `APP_TIME_ZONE` | 有効期限判定のタイムゾーン | `Asia/Tokyo` |
+| `ADMIN_PASSWORD` | `/admin` ログインパスワード | — |
+| `ADMIN_SESSION_SECRET` | ログイン後のセッション Cookie 値 | — |
 
-## Deployment
+## デプロイ
 
-Recommended production setup:
+- ホスティング: **Vercel**
+- データベース: **Turso**（libSQL 互換ホスティング）
 
-- Hosting: Vercel
-- Database: Turso or another libSQL-compatible hosted database
+詳細な手順は [DEPLOY_VERCEL.md](DEPLOY_VERCEL.md) を参照してください。
 
-This keeps the app compatible with free hosting while still allowing persistent data.
+## 旧 Django 実装について
 
-## Vercel production
-
-The repository is prepared for Vercel deployment.
-
-- Health endpoint: `/api/health`
-- Upload exclusions: `.vercelignore`
-- Step-by-step guide: [DEPLOY_VERCEL.md](/Users/kaji/Library/CloudStorage/Dropbox/maple/wordir/DEPLOY_VERCEL.md)
+`old/` ディレクトリに元のプロトタイプ（Django + Heroku 構成）を保存しています。
+現行の Next.js 実装はこれを完全に置き換えています。

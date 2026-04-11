@@ -41,6 +41,7 @@ a {
 
 code,
 input,
+select,
 textarea,
 button {
   font: inherit;
@@ -80,6 +81,75 @@ button {
 
 .site-nav a {
   text-decoration: none;
+  color: var(--muted);
+}
+
+.home-shell {
+  min-height: calc(100vh - 140px);
+  align-items: center;
+}
+
+.home-panel {
+  width: min(960px, 100%);
+  margin: 0 auto;
+  padding: clamp(32px, 7vw, 88px);
+  background:
+    linear-gradient(180deg, rgba(255, 251, 245, 0.86), rgba(255, 247, 236, 0.78)),
+    radial-gradient(circle at top right, rgba(28, 110, 100, 0.12), transparent 28%);
+}
+
+.home-panel h1 {
+  max-width: 9ch;
+}
+
+.home-hero {
+  display: flex;
+  align-items: center;
+  gap: clamp(24px, 5vw, 56px);
+}
+
+.home-copy {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.home-logo {
+  flex: 0 0 auto;
+}
+
+.home-logo img {
+  display: block;
+  filter: drop-shadow(0 12px 36px rgba(53, 34, 14, 0.14));
+}
+
+@media (max-width: 640px) {
+  .home-hero {
+    flex-direction: column-reverse;
+    align-items: flex-start;
+  }
+
+  .home-logo img {
+    width: 140px;
+    height: 140px;
+  }
+}
+
+.home-strip {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 28px;
+}
+
+.home-strip span,
+.tiny-code {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.58);
   color: var(--muted);
 }
 
@@ -246,7 +316,8 @@ button:disabled {
 }
 
 .triplet-grid,
-.architecture-grid {
+.architecture-grid,
+.key-grid {
   display: grid;
   gap: 16px;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -289,6 +360,7 @@ button:disabled {
 }
 
 .field input,
+.field select,
 .field textarea {
   width: 100%;
   min-height: 48px;
@@ -297,6 +369,10 @@ button:disabled {
   border-radius: var(--radius-sm);
   background: rgba(255, 255, 255, 0.82);
   color: var(--text);
+}
+
+.field select {
+  appearance: none;
 }
 
 .search-field input {
@@ -376,7 +452,8 @@ button:disabled {
 @media (max-width: 900px) {
   .hero,
   .triplet-grid,
-  .architecture-grid {
+  .architecture-grid,
+  .key-grid {
     grid-template-columns: 1fr;
   }
 

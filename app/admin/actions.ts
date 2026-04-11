@@ -10,6 +10,7 @@ import {
   isAdminPasswordConfigured,
   isSafeAdminDestination
 } from "../../lib/admin-auth";
+import { createRegistrationKey, updateRegistrationKey } from "../../lib/registration-keys";
 import { createWordLink, deleteWordLink, updateWordLink } from "../../lib/word-links";
 
 function buildAdminRedirect(params: Record<string, string | undefined>) {
@@ -33,7 +34,17 @@ function readWordLinkInput(formData: FormData) {
     targetUrl: String(formData.get("targetUrl") ?? ""),
     notes: String(formData.get("notes") ?? ""),
     isActive: formData.get("isActive") === "on",
+    registrationKeyId: String(formData.get("registrationKeyId") ?? ""),
+    validFrom: String(formData.get("validFrom") ?? ""),
     validUntil: String(formData.get("validUntil") ?? "")
+  };
+}
+
+function readRegistrationKeyInput(formData: FormData) {
+  return {
+    label: String(formData.get("label") ?? ""),
+    notes: String(formData.get("notes") ?? ""),
+    isActive: formData.get("isActive") === "on"
   };
 }
 
@@ -92,4 +103,26 @@ export async function deleteWordLinkAction(formData: FormData) {
   const id = String(formData.get("id") ?? "");
   await deleteWordLink(id);
   redirect(buildAdminRedirect({ notice: "Deleted route." }));
+}
+
+export async function createRegistrationKeyAction(formData: FormData) {
+  try {
+    await createRegistrationKey(readRegistrationKeyInput(formData));
+    redirect(buildAdminRedirect({ notice: "Created registration key." }));
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Failed to create registration key.";
+    redirect(buildAdminRedirect({ error: message }));
+  }
+}
+
+export async function updateRegistrationKeyAction(formData: FormData) {
+  const id = String(formData.get("id") ?? "");
+
+  try {
+    await updateRegistrationKey(id, readRegistrationKeyInput(formData));
+    redirect(buildAdminRedirect({ notice: "Saved registration key." }));
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Failed to update registration key.";
+    redirect(buildAdminRedirect({ error: message }));
+  }
 }

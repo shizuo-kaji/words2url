@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useDeferredValue, useState } from "react";
 
+import type { RegistrationKey } from "../lib/registration-keys";
 import { buildAbsoluteTripletUrl } from "../lib/words";
 import type { WordLink } from "../lib/word-links";
 import { SubmitButton } from "./submit-button";
@@ -10,6 +11,7 @@ import { deleteWordLinkAction, updateWordLinkAction } from "../app/admin/actions
 
 type AdminRouteListProps = {
   links: WordLink[];
+  registrationKeys: RegistrationKey[];
 };
 
 function normalizeText(value: string) {
@@ -45,10 +47,17 @@ function matchesFuzzyQuery(link: WordLink, query: string) {
   }
 
   const searchableText = normalizeText(
-    [link.tripletKey, link.word1, link.word2, link.word3, link.targetUrl].join(" ")
+    [
+      link.tripletKey,
+      link.word1,
+      link.word2,
+      link.word3,
+      link.targetUrl,
+      link.registrationKeyLabel ?? ""
+    ].join(" ")
   );
   const searchableCompact = normalizeCompact(
-    [link.tripletKey, link.word1, link.word2, link.word3, link.targetUrl].join("")
+    [link.tripletKey, link.word1, link.word2, link.word3, link.targetUrl, link.registrationKeyLabel ?? ""].join("")
   );
 
   return tokens.every((token) => {
@@ -57,7 +66,7 @@ function matchesFuzzyQuery(link: WordLink, query: string) {
   });
 }
 
-export function AdminRouteList({ links }: AdminRouteListProps) {
+export function AdminRouteList({ links, registrationKeys }: AdminRouteListProps) {
   const [query, setQuery] = useState("");
   const deferredQuery = useDeferredValue(query);
   const filteredLinks = links.filter((link) => matchesFuzzyQuery(link, deferredQuery));
@@ -85,7 +94,7 @@ export function AdminRouteList({ links }: AdminRouteListProps) {
       </label>
 
       <p className="muted search-hint">
-        3 語、結合した URL キー、遷移先 URL を対象に、部分一致とゆるい曖昧一致で絞り込みます。
+        3 語、owner key、結合 URL キー、遷移先 URL を対象に、部分一致とゆるい曖昧一致で絞り込みます。
       </p>
 
       <div className="route-list">
@@ -113,6 +122,8 @@ export function AdminRouteList({ links }: AdminRouteListProps) {
               <div className="route-meta">
                 <span>{link.isActive ? "active" : "paused"}</span>
                 <span>{link.clickCount} hits</span>
+                <span>{link.registrationKeyLabel ?? "admin owned"}</span>
+                <span>{link.validFrom ? `from ${link.validFrom}` : "active immediately"}</span>
                 <span>{link.validUntil ? `until ${link.validUntil}` : "no expiry"}</span>
               </div>
             </div>
@@ -130,9 +141,20 @@ export function AdminRouteList({ links }: AdminRouteListProps) {
                 </label>
                 <label className="field">
                   <span>Word 3</span>
-                  <input defaultValue={link.word3} name="word3" required />
+                  <input defaultValue={link.word3} name="word3" />
                 </label>
               </div>
+              <label className="field">
+                <span>Registration Key Owner</span>
+                <select defaultValue={link.registrationKeyId ?? ""} name="registrationKeyId">
+                  <option value="">Unassigned / admin</option>
+                  {registrationKeys.map((key) => (
+                    <option key={key.id} value={key.id}>
+                      {key.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
               <label className="field">
                 <span>Target URL</span>
                 <input defaultValue={link.targetUrl} name="targetUrl" required />
@@ -140,6 +162,10 @@ export function AdminRouteList({ links }: AdminRouteListProps) {
               <label className="field">
                 <span>Notes</span>
                 <textarea defaultValue={link.notes} name="notes" rows={3} />
+              </label>
+              <label className="field">
+                <span>Valid From</span>
+                <input defaultValue={link.validFrom ?? ""} name="validFrom" type="date" />
               </label>
               <label className="field">
                 <span>Valid Until</span>

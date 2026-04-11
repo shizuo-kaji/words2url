@@ -19,6 +19,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             </Link>
             <nav className="site-nav">
               <Link href="/">Home</Link>
+              <Link href="/portal">Portal</Link>
               <Link href="/admin">Admin</Link>
             </nav>
           </header>

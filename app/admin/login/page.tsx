@@ -19,7 +19,7 @@ export default async function AdminLoginPage({ searchParams }: AdminLoginPagePro
     <div className="admin-login">
       <section className="panel login-panel">
         <p className="eyebrow">Admin Login</p>
-        <h1>管理画面に入るためのパスワード</h1>
+        <h1>管理画面パスワード</h1>
         <p className="lead">
           `.env.local` の `ADMIN_PASSWORD` を使ってログインします。Cookie は `httpOnly` で保存します。
         </p>
