@@ -11,13 +11,13 @@ import {
 } from "./actions";
 
 type AdminPageProps = {
-  searchParams: Promise<{ notice?: string; error?: string }>;
+  searchParams: Promise<{ notice?: string; error?: string; q?: string }>;
 };
 
 export default async function AdminPage({ searchParams }: AdminPageProps) {
-  const { notice, error } = await searchParams;
+  const { notice, error, q } = await searchParams;
   const registrationKeys = await listRegistrationKeys();
-  const links = await listWordLinks();
+  const links = await listWordLinks({ query: q });
 
   return (
     <div className="page-stack admin-page">
@@ -166,7 +166,7 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
       </section>
 
       <section className="panel">
-        <AdminRouteList links={links} registrationKeys={registrationKeys} />
+        <AdminRouteList links={links} registrationKeys={registrationKeys} query={q ?? ""} />
       </section>
     </div>
   );
