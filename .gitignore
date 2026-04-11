@@ -99,6 +99,7 @@ celerybeat.pid
 
 # Environments
 .env
+.env.local
 .venv
 env/
 venv/
@@ -123,3 +124,11 @@ dmypy.json
 
 # Pyre type checker
 .pyre/
+
+# Node / Next.js
+node_modules/
+.next/
+tsconfig.tsbuildinfo
+wordir.local.db
+wordir.local.db-*
+.vercel
